@@ -115,11 +115,15 @@ test('画像一覧・選択解除・図面の強調・閉じて開き直す・�
   await expect(candidateById(page, id!)).toHaveAttribute('data-focused', 'true')
   await expect(row).toHaveClass(/focused/)
 
-  // A second image click releases the focus even for an unchecked candidate.
+  // A second image click selects an unchecked candidate and releases the focus.
   await row.getByRole('button', { name: /を図面で確認$/ }).click()
+  await expect(row.getByRole('checkbox')).toBeChecked()
+  await expect(candidateById(page, id!)).toHaveAttribute('data-state', 'chosen')
   await expect(row).not.toHaveClass(/focused/)
   await expect(candidateById(page, id!)).not.toHaveAttribute('data-focused', 'true')
-  await expect(row.getByRole('checkbox')).not.toBeChecked()
+  await expect(searchPanel(page).getByRole('button', {
+    name: `選んだ ${count} 件を数量へ追加`, exact: true,
+  })).toBeEnabled()
 
   // A chosen candidate is first located, then excluded on the second click.
   const chosenRow = rows(page).nth(1)
@@ -133,6 +137,9 @@ test('画像一覧・選択解除・図面の強調・閉じて開き直す・�
   await expect(candidateById(page, chosenId!)).not.toHaveAttribute('data-focused', 'true')
   await expect(rows(page)).toHaveCount(count)
   await chosenRow.getByRole('checkbox').check()
+
+  await row.locator('.symbol-candidate-review-check').click({ position: { x: 11, y: 4 } })
+  await expect(row.getByRole('checkbox')).not.toBeChecked()
 
   await review(page).getByRole('button', { name: '選んだ候補の確認を閉じる', exact: true }).click()
   await expect(review(page)).toHaveCount(0)

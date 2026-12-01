@@ -800,7 +800,8 @@ button, input { font: inherit; }
 .symbol-candidate-review-list { min-height: 0; margin: 8px 0 0; padding: 0; overflow: auto; overscroll-behavior: contain; list-style: none; }
 .symbol-candidate-review-row { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; margin-bottom: 4px; border: 1px solid #ddd; border-radius: 3px; }
 .symbol-candidate-review-row.focused { background: #fff0cf; border-color: #d56b00; }
-.symbol-candidate-review-row input { justify-self: center; margin: 0; }
+.symbol-candidate-review-check { align-self: stretch; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.symbol-candidate-review-check input { margin: 0; }
 .symbol-candidate-review-locate { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 6px; min-width: 0; padding: 4px; text-align: left; color: inherit; background: transparent; border: 0; cursor: pointer; }
 .symbol-candidate-review-locate:focus-visible { outline: 2px solid #0068b7; outline-offset: -2px; }
 .symbol-candidate-review-image { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; overflow: hidden; color: #666; background: #fff; font-size: 11px; }

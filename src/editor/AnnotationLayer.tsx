@@ -414,6 +414,7 @@ export function AnnotationLayer(props: Props) {
     countPaths.set(key, group)
   }
   const editing = props.editingId ? annotations.find((annotation) => annotation.id === props.editingId) : undefined
+  const textEditorAnnotation = editing && !editing.issue && !editing.legacyChange ? editing : undefined
 
   useEffect(() => () => textQueue.dispose(), [textQueue])
 
@@ -1013,7 +1014,7 @@ export function AnnotationLayer(props: Props) {
           <line className="annotation-callout-line" x1={calloutLine[0][0]} y1={calloutLine[0][1]} x2={calloutLine[1][0]} y2={calloutLine[1][1]} stroke={color(calloutColor)} strokeWidth={Math.max(0.5, annotation.borderWidth)} opacity={annotation.boxOpacity} />
           <polyline className="annotation-callout-line" points={calloutArrowHead(calloutLine, arrowHeadSize(annotation.arrowHeadSize, annotation.borderWidth))} fill="none" stroke={color(calloutColor)} strokeWidth={Math.max(0.5, annotation.borderWidth)} opacity={annotation.boxOpacity} />
         </>}
-        {visible && (annotation.kind === 'freetext' || annotation.kind === 'callout') && <g className="annotation-text-frame">
+        {visible && textEditorAnnotation?.id !== annotation.id && (annotation.kind === 'freetext' || annotation.kind === 'callout') && <g className="annotation-text-frame">
           <rect className="annotation-text-box" x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill={annotation.interiorColor ? color(annotation.interiorColor) : 'none'} stroke={annotation.borderColor ? color(annotation.borderColor) : 'none'} strokeWidth={annotation.borderColor ? annotation.borderWidth : 0} opacity={annotation.boxOpacity} />
           {annotation.layout?.lines.map((lineLayout, index) => (
             <text key={`${annotation.id}-line-${index}`} className="annotation-text" x={x0 + lineLayout.x} y={y0 + lineLayout.baseline} fill={color(annotation.color)} opacity={annotation.textOpacity} fontFamily={annotation.font === 'BIZUDMincho' ? 'KaruBIZUDMincho' : 'KaruBIZUDGothic'} fontSize={annotation.fontSize} style={{ fontKerning: 'none' }} xmlSpace="preserve">{lineLayout.text}</text>
@@ -1463,9 +1464,9 @@ export function AnnotationLayer(props: Props) {
       <button type="button" onClick={() => createMarkup('strikeout')}><ToolIcon tool="strikeout" />取り消し線</button>
     </div>}
     {editing?.issue && <IssueEditor key={editing.id} annotation={editing} store={props.store} zoom={props.zoom} registerCommit={props.registerCommit} onClose={() => props.onEdit(null)} />}
-    {editing && !editing.issue && !editing.legacyChange && <TextEditor annotation={editing} zoom={props.zoom} pool={props.pool} store={props.store} onClose={(removed) => {
+    {textEditorAnnotation && <TextEditor annotation={textEditorAnnotation} zoom={props.zoom} pool={props.pool} store={props.store} onClose={(removed) => {
       props.onEdit(null)
-      props.onSelect(removed ? null : editing.id)
+      props.onSelect(removed ? null : textEditorAnnotation.id)
     }} registerCommit={props.registerCommit} />}
   </>
 }

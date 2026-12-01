@@ -281,7 +281,7 @@ export default function SymbolCandidateReview({ session, pool, open, onClose, on
   }
   const locate = (candidate: SymbolSearchCandidate) => {
     if (store.focusedSymbolCandidateId === candidate.id) {
-      if (candidate.state === 'chosen') store.toggleSymbolCandidate(candidate.id)
+      store.toggleSymbolCandidate(candidate.id)
       store.setFocusedSymbolCandidate(null)
       return
     }
@@ -315,19 +315,25 @@ export default function SymbolCandidateReview({ session, pool, open, onClose, on
       <ul className="symbol-candidate-review-list" aria-label="確認する候補" ref={scrollRoot}>
         {rows.map((candidate, index) => {
           const name = `p.${candidate.pageIndex + 1} の候補 ${index + 1}`
+          const focused = focusedId === candidate.id
+          const chosen = candidate.state === 'chosen'
           return <li key={candidate.id} data-testid="symbol-candidate-review-row"
             data-candidate-id={candidate.id}
-            className={`symbol-candidate-review-row${focusedId === candidate.id ? ' focused' : ''}`}
+            className={`symbol-candidate-review-row${focused ? ' focused' : ''}`}
             ref={element => {
               if (element) rowElements.current.set(candidate.id, element)
               else rowElements.current.delete(candidate.id)
             }}>
-            <input type="checkbox" aria-label={`${name} を選ぶ`}
-              checked={candidate.state === 'chosen'}
-              onChange={() => store.toggleSymbolCandidate(candidate.id)} />
+            <label className="symbol-candidate-review-check">
+              <input type="checkbox" aria-label={`${name} を選ぶ`}
+                checked={chosen}
+                onChange={() => store.toggleSymbolCandidate(candidate.id)} />
+            </label>
             <button type="button" className="symbol-candidate-review-locate"
-              aria-pressed={focusedId === candidate.id}
-              title={focusedId === candidate.id ? 'もう一度クリックすると選択と強調を外します' : 'クリックすると図面で強調します'}
+              aria-pressed={focused}
+              title={focused
+                ? (chosen ? 'もう一度クリックすると選択と強調を外します' : 'もう一度クリックすると選んで強調を外します')
+                : 'クリックすると図面で強調します'}
               aria-label={`${name} を図面で確認`} onClick={() => locate(candidate)}>
               <Thumbnail canvas={images.current.get(candidate.id)} label={`${name} の画像`} />
               <span className="symbol-candidate-review-details">
